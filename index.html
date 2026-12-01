@@ -16,7 +16,7 @@ body{display:grid;place-items:center}.boot{text-align:center;padding:2rem}.boot 
 <script>
 (async()=>{
   try{
-    const response=await fetch('atlas.html?v=33e2f524',{cache:'no-store'});
+    const response=await fetch('atlas.html?v=6d0f568d',{cache:'no-store'});
     if(!response.ok)throw new Error(`Atlas source returned ${response.status}`);
     let html=await response.text();
     const fix='<style id="tooltip-flicker-fix">.tooltip{pointer-events:none!important}.tooltip[data-pinned="true"]{pointer-events:auto!important}</style>';

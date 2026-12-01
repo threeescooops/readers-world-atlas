@@ -140,34 +140,43 @@ h1{margin:0;font-size:clamp(2.2rem,4.6vw,4.9rem);line-height:.91;letter-spacing:
 .note{margin:16px auto 0;max-width:960px;text-align:center;color:#625a44;font-size:.88rem;line-height:1.5}
 footer{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:12px;color:#6f6248;font-size:.82rem;font-style:italic}
 footer svg{width:34px;height:34px}
-@media(max-width:900px){
+.mobile-help{display:none}
+@media(max-width:900px), (hover:none){
   .shell{padding:14px 8px 24px}
   .header{grid-template-columns:auto minmax(0,1fr);gap:12px;padding:0 8px 14px}
   .brand{width:64px;height:64px}
   h1{font-size:clamp(1.8rem,8vw,2.8rem)}
   .status{grid-column:1/-1;justify-self:stretch;justify-content:center;max-width:none;padding:7px}
-  .map-head{padding:18px 15px 10px;align-items:start;flex-direction:column}
-  .controls{align-self:flex-end}
-  .map-head p:last-child{font-size:.82rem}
-  .map-wrap,.map{min-height:0}
-  .legend{top:9px;left:9px;padding:9px 10px;transform:scale(.9);transform-origin:top left}
+  .map-head{padding:8px 5px;gap:8px;align-items:center;flex-wrap:wrap}
+  .map-head .kicker,.desktop-help{display:none}
+  .mobile-help{display:inline}
+  .map-head p:last-child{font-size:.875rem;margin-top:4px}
+  .controls button{min-width:44px;height:44px}
+  .atlas-card{padding:5px}
+  .map-wrap{aspect-ratio:auto;margin:0}
+  .map{height:74vh;height:74svh;aspect-ratio:auto}
+  .legend{position:relative;inset:auto;display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-width:0;padding:8px 10px;border:0;border-top:1px solid var(--sepia-light);border-radius:0;box-shadow:none}
+  .legend strong,.legend-row,.legend small{margin:0}
+  .legend-row{gap:4px}
+  .swatch{width:16px}
+  .controls{flex-wrap:wrap}
   .tooltip{display:none!important}
   .backdrop{position:fixed;inset:0;z-index:70;background:rgba(25,35,27,.58)}
   .backdrop.open{display:block}
   .sheet{
     position:fixed;display:flex;flex-direction:column;z-index:71;left:0;right:0;bottom:0;max-height:84vh;
-    transform:translateY(105%);transition:transform .26s ease;background:var(--panel);border-radius:22px 22px 0 0;
+    visibility:hidden;transform:translateY(105%);transition:transform .26s ease,visibility 0s linear .26s;background:var(--panel);border-radius:22px 22px 0 0;
     border-top:1px solid #665133;box-shadow:0 -17px 50px rgba(31,22,11,.44);padding:27px 17px calc(17px + env(safe-area-inset-bottom));overflow:hidden;
   }
-  .sheet.open{transform:none}
-  .sheet .tip-content{padding:0;min-height:0}
-  .sheet .book-list{max-height:none;min-height:110px}
+  .sheet.open{visibility:visible;transform:none;transition-delay:0s}
+  .sheet .tip-content{padding:0;min-height:0;height:auto}
+  .sheet .book-list{flex:0 1 auto;min-height:0}
   .handle{position:absolute;top:9px;left:50%;width:46px;height:4px;border-radius:6px;background:rgba(93,73,43,.36);transform:translateX(-50%)}
-  .sheet-close{position:absolute;right:13px;top:15px;z-index:3;width:34px;height:34px;border:1px solid rgba(96,72,36,.28);border-radius:50%;background:#f4e7c5;color:var(--ink);font-size:1.45rem}
+  .sheet-close{position:absolute;right:13px;top:15px;z-index:3;width:44px;height:44px;border:1px solid rgba(96,72,36,.28);border-radius:50%;background:#f4e7c5;color:var(--ink);font-size:1.45rem}
 }
 @media(max-width:520px){
   .map-wrap,.map{min-height:0}
-  .legend{font-size:10px;min-width:124px}
+  .legend{font-size:12px}
   .legend strong{font-size:.9rem}
   .compass{display:none}
 }
@@ -190,7 +199,7 @@ footer svg{width:34px;height:34px}
 
 <main class="shell">
 <header class="header">
-  <button class="brand" id="brand" aria-label="Reset the map to the full world view" title="Reset map">
+  <button class="brand" id="brand" aria-label="Reset the map view" title="Reset map">
     <svg viewBox="0 0 640 640" aria-hidden="true"><use href="#bookDragon"></use></svg>
   </button>
   <div>
@@ -203,7 +212,7 @@ footer svg{width:34px;height:34px}
 
 <section class="atlas-card" aria-labelledby="mapTitle">
   <div class="map-head">
-    <div><p class="kicker">The known reading world</p><h2 id="mapTitle">Books by author country</h2><p>Hover to preview a country. Click to keep its ledger open. Drag to travel; scroll or use the controls to zoom.</p></div>
+    <div><p class="kicker">The known reading world</p><h2 id="mapTitle">Books by author country</h2><p><span class="desktop-help">Hover to preview a country. Click to keep its ledger open. Drag to travel; scroll or use the controls to zoom.</span><span class="mobile-help">Tap a country for its books. Drag to explore or pinch to zoom.</span></p></div>
     <div class="controls" aria-label="Map controls"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button class="reset" id="reset">Reset</button></div>
   </div>
   <div class="map-wrap" id="atlas">
@@ -256,7 +265,11 @@ const ALIAS={'usa':'united states of america','us':'united states of america','u
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const els={svg:$('#map'),viewport:$('#viewport'),countries:$$('.country'),summary:$('#summary'),status:$('#status'),statusText:$('#statusText'),loading:$('#loading'),legend:$('#legend'),mapWrap:$('#atlas'),tip:$('#tooltip'),tipContent:$('#tipContent'),sheet:$('#sheet'),sheetContent:$('#sheetContent'),backdrop:$('#backdrop')};
 let books=new Map(),max=1,active=null,pinned=false,closeTimer=null;
-let view={x:0,y:0,k:1},pointers=new Map(),dragOrigin=null,pinchOrigin=null,moved=false,suppressClickUntil=0;
+const sheetLayout = matchMedia('(max-width:900px), (hover:none)');
+const pointers = new Map();
+const centre = {x:600, y:325};
+let view = {x:0, y:0, k:1};
+let dragOrigin = null, pinchOrigin = null, moved = false, atDefaultView = true;
 function norm(v){const n=String(v||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim();return ALIAS[n]||n}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function plural(n){return `${n.toLocaleString('en-GB')} ${n===1?'book':'books'}`}
@@ -280,26 +293,148 @@ function hideTip(force=false){if(pinned&&!force)return;els.tip.hidden=true;pinne
 function scheduleClose(delay=90){clearTimeout(closeTimer);closeTimer=setTimeout(()=>hideTip(),delay)}
 function openSheet(el){select(el);els.sheetContent.innerHTML=panelHTML(el);els.sheet.classList.add('open');els.backdrop.classList.add('open');document.body.style.overflow='hidden'}
 function closeSheet(){els.sheet.classList.remove('open');els.backdrop.classList.remove('open');document.body.style.overflow='';clearActive()}
-function isTouch(){return matchMedia('(max-width:900px), (hover:none)').matches}
+function isTouch(){return sheetLayout.matches}
 for(const el of els.countries){
   el.addEventListener('pointerenter',()=>{if(!isTouch()&&!pinned)showTip(el,false)});
   el.addEventListener('pointerleave',()=>{if(!isTouch()&&!pinned)scheduleClose()});
-  el.addEventListener('pointerup',e=>{if(isTouch()&&!moved){e.stopPropagation();openSheet(el);suppressClickUntil=Date.now()+300}});el.addEventListener('click',e=>{e.stopPropagation();if(Date.now()<suppressClickUntil)return;isTouch()?openSheet(el):showTip(el,true)});
+  el.addEventListener('click', e => {
+    e.stopPropagation();
+    if (e.detail && (moved || els.sheet.classList.contains('open'))) return;
+    isTouch() ? openSheet(el) : showTip(el, true);
+  });
   el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();isTouch()?openSheet(el):showTip(el,true)}});
 }
 function applyView(){els.viewport.setAttribute('transform',`translate(${view.x} ${view.y}) scale(${view.k})`)}
-function constrain(){const m=105,w=1200,h=650;view.x=Math.min(m,Math.max(w-m-w*view.k,view.x));view.y=Math.min(m,Math.max(h-m-h*view.k,view.y))}
-function clientPoint(x,y){const r=els.svg.getBoundingClientRect();return{x:(x-r.left)*1200/r.width,y:(y-r.top)*650/r.height}}
-function zoomAt(factor,point={x:600,y:325}){const old=view.k,next=Math.max(1,Math.min(10,old*factor)),ratio=next/old;view.x=point.x-(point.x-view.x)*ratio;view.y=point.y-(point.y-view.y)*ratio;view.k=next;constrain();applyView()}
-els.svg.addEventListener('wheel',e=>{if(e.target.closest?.('.tooltip'))return;e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0014),clientPoint(e.clientX,e.clientY))},{passive:false});
-els.svg.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.target.setPointerCapture?.(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;if(pointers.size===1)dragOrigin={x:e.clientX,y:e.clientY,view:{...view}};if(pointers.size===2){const a=[...pointers.values()],c={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2},d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);pinchOrigin={distance:d,center:clientPoint(c.x,c.y),view:{...view}}}});
-els.svg.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const r=els.svg.getBoundingClientRect();if(pointers.size===1&&dragOrigin){const dx=(e.clientX-dragOrigin.x)*1200/r.width,dy=(e.clientY-dragOrigin.y)*650/r.height;if(Math.hypot(dx,dy)>10)moved=true;view.x=dragOrigin.view.x+dx;view.y=dragOrigin.view.y+dy;constrain();applyView()}else if(pointers.size===2&&pinchOrigin){const a=[...pointers.values()],c={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2},d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),center=clientPoint(c.x,c.y),next=Math.max(1,Math.min(10,pinchOrigin.view.k*d/pinchOrigin.distance)),wx=(pinchOrigin.center.x-pinchOrigin.view.x)/pinchOrigin.view.k,wy=(pinchOrigin.center.y-pinchOrigin.view.y)/pinchOrigin.view.k;view.k=next;view.x=center.x-wx*next;view.y=center.y-wy*next;constrain();applyView();moved=true}});
-function endPointer(e){if(pointers.has(e.pointerId))pointers.delete(e.pointerId);if(moved){suppressClickUntil=Date.now()+250}if(pointers.size===0){dragOrigin=null;pinchOrigin=null}else if(pointers.size===1){const p=[...pointers.values()][0];dragOrigin={x:p.x,y:p.y,view:{...view}};pinchOrigin=null}}
-els.svg.addEventListener('pointerup',endPointer);els.svg.addEventListener('pointercancel',endPointer);
-els.svg.addEventListener('click',e=>{if(e.target===els.svg&&!moved)hideTip(true)});
-function reset(){view={x:0,y:0,k:1};applyView();hideTip(true);closeSheet()}
+// The SVG keeps the world's proportions. Its visible edges extend beyond the
+// original viewBox in a tall frame, so pan limits use those actual edges.
+function clientPoint(x, y) {
+  return new DOMPoint(x, y).matrixTransform(els.svg.getScreenCTM().inverse());
+}
+function visibleBounds() {
+  const rect = els.svg.getBoundingClientRect();
+  const start = clientPoint(rect.left, rect.top);
+  const end = clientPoint(rect.right, rect.bottom);
+  return {left:start.x, top:start.y, right:end.x, bottom:end.y};
+}
+function constrain() {
+  const b = visibleBounds();
+  function limit(offset, start, end, size) {
+    const scaled = size * view.k;
+    if (isTouch() && scaled <= end - start) return (start + end - scaled) / 2;
+    const margin = isTouch() ? 0 : 105;
+    return Math.min(start + margin, Math.max(end - scaled - margin, offset));
+  }
+  view.x = limit(view.x, b.left, b.right, 1200);
+  view.y = limit(view.y, b.top, b.bottom, 650);
+}
+function openingView() {
+  if (!isTouch()) return {x:0, y:0, k:1};
+  const b = visibleBounds();
+  const k = Math.max(1.65, (b.bottom - b.top) / 475);
+  return {x:centre.x - 600*k, y:centre.y - 255*k, k};
+}
+function zoomAt(factor, point = centre) {
+  const old = view.k, next = Math.max(1, Math.min(10, old * factor));
+  const ratio = next / old;
+  view = {x:point.x - (point.x-view.x)*ratio, y:point.y - (point.y-view.y)*ratio, k:next};
+  atDefaultView = false;
+  constrain();
+  applyView();
+}
+els.svg.addEventListener('wheel', e => {
+  e.preventDefault();
+  zoomAt(Math.exp(-e.deltaY*.0014), clientPoint(e.clientX, e.clientY));
+}, {passive:false});
+function pinchPoints() {
+  const [a,b] = pointers.values();
+  return {
+    centre:clientPoint((a.x+b.x)/2, (a.y+b.y)/2),
+    distance:Math.hypot(a.x-b.x, a.y-b.y)
+  };
+}
+function rebaseGesture() {
+  dragOrigin = null;
+  pinchOrigin = null;
+  if (pointers.size === 1) {
+    const [p] = pointers.values();
+    dragOrigin = {x:p.x, y:p.y, point:clientPoint(p.x, p.y), view:{...view}};
+  } else if (pointers.size === 2) {
+    pinchOrigin = {...pinchPoints(), view:{...view}};
+  }
+}
+els.svg.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  moved = pointers.size > 0;
+  pointers.set(e.pointerId, {x:e.clientX, y:e.clientY, country:e.target.closest('.country')});
+  e.target.setPointerCapture(e.pointerId);
+  rebaseGesture();
+});
+els.svg.addEventListener('pointermove', e => {
+  const pointer = pointers.get(e.pointerId);
+  if (!pointer) return;
+  pointer.x = e.clientX;
+  pointer.y = e.clientY;
+  if (dragOrigin) {
+    // Allow a little finger drift on a tap, measured in screen pixels at every zoom.
+    if (!moved && Math.hypot(pointer.x-dragOrigin.x, pointer.y-dragOrigin.y) <= 8) return;
+    const pos = clientPoint(pointer.x, pointer.y);
+    view.x = dragOrigin.view.x + pos.x - dragOrigin.point.x;
+    view.y = dragOrigin.view.y + pos.y - dragOrigin.point.y;
+  } else if (pinchOrigin && pinchOrigin.distance > 0) {
+    const current = pinchPoints(), start = pinchOrigin.view;
+    const k = Math.max(1, Math.min(10, start.k * current.distance / pinchOrigin.distance));
+    view = {
+      x:current.centre.x - (pinchOrigin.centre.x-start.x)*k/start.k,
+      y:current.centre.y - (pinchOrigin.centre.y-start.y)*k/start.k,
+      k
+    };
+  } else return;
+  moved = true;
+  atDefaultView = false;
+  constrain();
+  applyView();
+});
+function endPointer(e) {
+  const pointer = pointers.get(e.pointerId);
+  if (!pointer) return;
+  if (e.type !== 'pointerup' || (dragOrigin &&
+      Math.hypot(e.clientX-dragOrigin.x, e.clientY-dragOrigin.y) > 8)) moved = true;
+  const tapped = !moved && pointers.size === 1 && pointer.country;
+  pointers.delete(e.pointerId);
+  rebaseGesture();
+  if (tapped && isTouch()) openSheet(tapped);
+}
+for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  els.svg.addEventListener(name, endPointer);
+}
+els.svg.addEventListener('click', e => {
+  if (e.target === els.svg && !moved) hideTip(true);
+});
+function updateFrame() {
+  if (atDefaultView) view = openingView();
+  constrain();
+  applyView();
+}
+function reset() {
+  atDefaultView = true;
+  updateFrame();
+  hideTip(true);
+  closeSheet();
+}
+sheetLayout.addEventListener('change', reset);
+new ResizeObserver(updateFrame).observe(els.svg);
+updateFrame();
 async function refresh(quiet=false){if(!quiet)setStatus('Checking the live reading ledger…');try{const rows=await loadSheet();group(rows);const time=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit'}).format(new Date());setStatus(`Live sheet · checked ${time}`,'live')}catch(e){console.warn(e);if(SNAPSHOT.length){group(SNAPSHOT);setStatus('Saved snapshot · live refresh unavailable','fallback')}else{setStatus('Live reading ledger unavailable','error');els.summary.textContent='The reading ledger could not be loaded.'}}}
-$('#tipClose').onclick=()=>hideTip(true);$('#sheetClose').onclick=closeSheet;els.backdrop.onclick=closeSheet;
+$('#tipClose').onclick=()=>hideTip(true);$('#sheetClose').onclick=closeSheet;
+// A compatibility click from the opening tap can land on the new backdrop.
+// Dismiss only when the user starts a fresh gesture on the backdrop itself.
+let pressedBackdrop = false;
+els.backdrop.onpointerdown = () => { pressedBackdrop = true; };
+els.backdrop.onpointercancel = () => { pressedBackdrop = false; };
+els.backdrop.onclick = e => {
+  if (pressedBackdrop || e.detail === 0) closeSheet();
+  pressedBackdrop = false;
+};
 els.tip.addEventListener('pointerenter',()=>{if(!pinned)hideTip()});
 els.tip.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});els.sheet.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
 $('#zoomIn').onclick=()=>zoomAt(1.45);$('#zoomOut').onclick=()=>zoomAt(1/1.45);$('#reset').onclick=reset;$('#brand').onclick=reset;
