@@ -1,0 +1,30 @@
+{
+  "id": "./",
+  "name": "The Reader’s World Atlas",
+  "short_name": "Reader’s Atlas",
+  "start_url": "./atlas.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e8d7ad",
+  "theme_color": "#e8d7ad",
+  "icons": [
+    {
+      "src": "icons/dragon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/dragon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/dragon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

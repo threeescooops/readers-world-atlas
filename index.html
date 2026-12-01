@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#e8dab4">
 <meta name="description" content="An interactive world atlas of books, mapped by each author's country.">
 <title>The Reader’s World Atlas</title>
+<link rel="manifest" href="./manifest.webmanifest">
 <style>
 html,body{margin:0;min-height:100%;background:#e8dab4;color:#173f2d;font-family:Georgia,serif}
 body{display:grid;place-items:center}.boot{text-align:center;padding:2rem}.boot b{display:block;font-size:1.35rem;margin-bottom:.55rem}.boot p{opacity:.72}
@@ -14,20 +15,11 @@ body{display:grid;place-items:center}.boot{text-align:center;padding:2rem}.boot 
 <body>
 <main class="boot"><b>Unrolling The Reader’s World Atlas…</b><p>Here be bookwyrms.</p></main>
 <script>
-(async()=>{
-  try{
-    const response=await fetch('atlas.html?v=6d0f568d',{cache:'no-store'});
-    if(!response.ok)throw new Error(`Atlas source returned ${response.status}`);
-    let html=await response.text();
-    const fix='<style id="tooltip-flicker-fix">.tooltip{pointer-events:none!important}.tooltip[data-pinned="true"]{pointer-events:auto!important}</style>';
-    if(!html.includes('</head>'))throw new Error('Atlas source has no head element');
-    html=html.replace('</head>',fix+'</head>');
-    document.open();document.write(html);document.close();
-  }catch(error){
-    console.error('[Reader’s World Atlas] Startup failed:',error);
-    document.querySelector('.boot').innerHTML='<b>The atlas could not be unrolled.</b><p>Please reload the page.</p>';
-  }
-})();
+  const destination = new URL('./atlas.html', location.href);
+  destination.search = location.search;
+  destination.hash = location.hash;
+  location.replace(destination.href);
 </script>
+<noscript><a href="./atlas.html">Open The Reader’s World Atlas</a></noscript>
 </body>
 </html>
