@@ -251,7 +251,8 @@ footer svg{width:34px;height:34px}
   </div>
 </section>
 <p class="note">✦ Each spreadsheet row counts once for the country entered in its <strong>Country</strong> column. The atlas checks for changes when opened and every five minutes. ✦</p>
-<footer><svg viewBox="0 0 640 640" aria-hidden="true"><use href="#bookDragon"></use></svg><span>Here be bookwyrms.</span></footer>
+<p class="note" id="androidWidgetDownload" hidden><a href="./downloads/ReadersWorldAtlas-1.0.apk" download style="color:var(--ink)">Download the Android app with the reading widget</a></p>
+  <footer><svg viewBox="0 0 640 640" aria-hidden="true"><use href="#bookDragon"></use></svg><span>Here be bookwyrms.</span></footer>
 </main>
 
 <div class="backdrop" id="backdrop"></div>
@@ -447,6 +448,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){hideTip(true);closeSheet()}}
 <script>
 (() => {
   const installButton = document.getElementById('installApp');
+  const androidBrowser = /Android/i.test(navigator.userAgent) && !/; wv\)/i.test(navigator.userAgent);
+  document.getElementById('androidWidgetDownload').hidden = !androidBrowser;
   let pendingInstall;
 
   window.addEventListener('beforeinstallprompt', event => {
