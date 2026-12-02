@@ -33,8 +33,8 @@ public final class AtlasChecks extends Instrumentation {
             for (AppWidgetProviderInfo item : manager.getInstalledProviders()) {
                 if (widget.equals(item.provider)) provider = item;
             }
-            check(provider != null && provider.targetCellWidth == 2 && provider.targetCellHeight == 2
-                    && provider.updatePeriodMillis == 3600000, "2x2 hourly widget is registered");
+            check(provider != null && provider.targetCellWidth == 2 && provider.targetCellHeight == 1
+                    && provider.updatePeriodMillis == 3600000, "2x1 hourly widget is registered");
             // Use the same implementation as the production job on messy and empty sheets.
             Class<?> cls = Class.forName(pkg + ".Ledger", true, ctx.getClassLoader());
             java.lang.reflect.Method count = cls.getDeclaredMethod("count", JSONObject.class, JSONObject.class);
@@ -78,12 +78,12 @@ public final class AtlasChecks extends Instrumentation {
             final AppWidgetProviderInfo info=provider;
             AppWidgetHostView[] view = new AppWidgetHostView[1];
             runOnMainSync(() -> { finalHost.startListening(); view[0]=finalHost.createView(ctx,instance,info); });
-            int bookId=ctx.getResources().getIdentifier("book_count","id",pkg);
+            int totalsId=ctx.getResources().getIdentifier("reading_totals","id",pkg);
             boolean populated=false;
             for(int i=0;i<30 && !populated;i++){
                 final String[] label={""};
-                runOnMainSync(() -> { TextView t=view[0].findViewById(bookId); if(t!=null)label[0]=t.getText().toString(); });
-                populated=label[0].matches("[0-9][0-9,. ]*");
+                runOnMainSync(() -> { TextView t=view[0].findViewById(totalsId); if(t!=null)label[0]=t.getText().toString(); });
+                populated=label[0].matches("BOOKS READ: [0-9][0-9,. ]*\nCOUNTRIES: [0-9][0-9,. ]*");
                 if(!populated)Thread.sleep(300);
             }
             check(populated, "Bound home-screen widget renders numeric totals");
@@ -104,12 +104,10 @@ public final class AtlasChecks extends Instrumentation {
             final boolean[] refreshed={false};
             for(int i=0;i<20 && !refreshed[0];i++) {
                 runOnMainSync(() -> {
-                    TextView b=view[0].findViewById(bookId);
-                    TextView c=view[0].findViewById(ctx.getResources().getIdentifier("country_count","id",pkg));
-                    TextView time=view[0].findViewById(ctx.getResources().getIdentifier("updated","id",pkg));
-                    refreshed[0]=b!=null && java.text.NumberFormat.getIntegerInstance().format(liveBooks).contentEquals(b.getText())
-                        && java.text.NumberFormat.getIntegerInstance().format(liveCountries).contentEquals(c.getText())
-                        && time.getText().toString().startsWith("Updated ");
+                    TextView totals=view[0].findViewById(totalsId);
+                    java.text.NumberFormat n=java.text.NumberFormat.getIntegerInstance();
+                    String expected="BOOKS READ: "+n.format(liveBooks)+"\nCOUNTRIES: "+n.format(liveCountries);
+                    refreshed[0]=totals!=null && expected.contentEquals(totals.getText());
                 });
                 if(!refreshed[0]) Thread.sleep(200);
             }
@@ -117,6 +115,29 @@ public final class AtlasChecks extends Instrumentation {
 
             runOnMainSync(() -> {
                 View card=view[0].findViewById(ctx.getResources().getIdentifier("widget","id",pkg));
+                TextView totals=card.findViewById(totalsId);
+                View dragon=card.findViewById(ctx.getResources().getIdentifier("dragon","id",pkg));
+                for(int[] dp : new int[][]{{110,40},{150,56}}) {
+                    float density=ctx.getResources().getDisplayMetrics().density;
+                    int width=Math.round(dp[0]*density), height=Math.round(dp[1]*density);
+                    card.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(height,View.MeasureSpec.EXACTLY));
+                    card.layout(0,0,width,height);
+                    android.text.Layout layout=totals.getLayout();
+                    check(dragon.getRight() < totals.getLeft() && layout.getLineCount()==2,
+                        "Dragon sits left of two lines at "+dp[0]+"x"+dp[1]+"dp");
+                    int split=totals.getText().toString().indexOf('\n');
+                    check(layout.getLineStart(1)==split+1 && layout.getLineEnd(1)==totals.length()
+                          && layout.getLineWidth(0)<=totals.getWidth()+1 && layout.getLineWidth(1)<=totals.getWidth()+1
+                          && layout.getHeight()<=totals.getHeight(), "Both full stat lines fit");
+                    if(dp[0]==150) {
+                        android.graphics.Bitmap bitmap=android.graphics.Bitmap.createBitmap(width,height,android.graphics.Bitmap.Config.ARGB_8888);
+                        card.draw(new android.graphics.Canvas(bitmap));
+                        try(java.io.FileOutputStream png=new java.io.FileOutputStream(new java.io.File(ctx.getExternalFilesDir(null),"reading-totals.png"))){
+                            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,png);
+                        } catch(java.io.IOException e){ throw new IllegalStateException(e); }
+                    }
+                }
                 check(card != null && card.performClick(), "Widget has a working map launch action");
             });
             result.putString("stream","PASS: widget registration, counting, pin control, Android WebView, binding, live spreadsheet refresh, rendered totals and launch action. Live count: "+liveBooks+" books across "+liveCountries+" countries.\n");

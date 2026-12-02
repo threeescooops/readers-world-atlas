@@ -12,3 +12,4 @@ done
 adb shell appwidget grantbind --package io.github.threeescooops.readersatlas
 adb shell am instrument -w io.github.threeescooops.readersatlas.test/.AtlasChecks | tee "$out/device-check.txt"
 grep -q 'PASS: widget registration' "$out/device-check.txt"
+adb pull /sdcard/Android/data/io.github.threeescooops.readersatlas/files/reading-totals.png "$out/reading-totals.png"

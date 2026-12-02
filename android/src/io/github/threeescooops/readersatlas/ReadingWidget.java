@@ -6,7 +6,6 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.text.format.DateUtils;
 import android.widget.RemoteViews;
 import java.text.NumberFormat;
 
@@ -18,14 +17,8 @@ public final class ReadingWidget extends AppWidgetProvider {
     static RemoteViews render(Context context, Ledger stats) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.reading_totals);
         NumberFormat number = NumberFormat.getIntegerInstance();
-        views.setTextViewText(R.id.book_count, number.format(stats.books));
-        views.setTextViewText(R.id.country_count, number.format(stats.countries));
-        views.setTextViewText(R.id.book_label, context.getResources().getQuantityString(R.plurals.books_read, stats.books));
-        views.setTextViewText(R.id.country_label, context.getResources().getQuantityString(R.plurals.countries, stats.countries));
-        String time = stats.checked == 0 ? context.getString(R.string.cached_snapshot)
-            : context.getString(R.string.updated, DateUtils.formatDateTime(context, stats.checked,
-                DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_ABBREV_MONTH | DateUtils.FORMAT_SHOW_TIME));
-        views.setTextViewText(R.id.updated, time);
+        views.setTextViewText(R.id.reading_totals, context.getString(R.string.reading_totals,
+            number.format(stats.books), number.format(stats.countries)));
         Intent open = new Intent(context, AtlasActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         views.setOnClickPendingIntent(R.id.widget, PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE));
         return views;
