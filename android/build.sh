@@ -16,7 +16,7 @@ compile_dex() {
     shift 3
     mkdir -p "$out/$unit/classes" "$out/$unit/dex"
     find "$src" "$@" -name '*.java' > "$out/$unit/sources"
-    javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$api" -classpath "$classpath" -d "$out/$unit/classes" @"$out/$unit/sources"
+    javac -encoding UTF-8 --release 8 -classpath "$api:$classpath" -d "$out/$unit/classes" @"$out/$unit/sources"
     jar cf "$out/$unit/classes.jar" -C "$out/$unit/classes" .
     "$bt/d8" --min-api 26 --lib "$api" --classpath "$classpath" --output "$out/$unit/dex" "$out/$unit/classes.jar"
     cp "$out/$unit/resources.apk" "$out/$unit/package.apk"
