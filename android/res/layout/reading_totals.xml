@@ -1,0 +1,16 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center_vertical" android:paddingLeft="12dp" android:paddingRight="10dp"
+    android:paddingTop="6dp" android:paddingBottom="6dp" android:background="@drawable/widget_paper">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/dragon" android:contentDescription="@null"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="5dp" android:text="Reader’s Atlas" android:textColor="@color/ink" android:textSize="12sp" android:fontFamily="serif" android:singleLine="true"/>
+    </LinearLayout>
+    <TextView android:id="@+id/book_count" android:layout_width="match_parent" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="—" android:textColor="@color/ink" android:textSize="26sp" android:fontFamily="serif" android:singleLine="true"/>
+    <TextView android:id="@+id/book_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="books read" android:textColor="@color/ink" android:textSize="12sp"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom">
+        <TextView android:id="@+id/country_count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="—" android:textColor="@color/ink" android:textSize="20sp" android:fontFamily="serif"/>
+        <TextView android:id="@+id/country_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="4dp" android:includeFontPadding="false" android:text="countries" android:textColor="@color/ink" android:textSize="12sp"/>
+    </LinearLayout>
+    <TextView android:id="@+id/updated" android:layout_width="match_parent" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="@string/cached_snapshot" android:textColor="@color/muted" android:textSize="10sp" android:singleLine="true"/>
+</LinearLayout>

@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.threeescooops.readersatlas.test">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+    <instrumentation android:name=".AtlasChecks" android:targetPackage="io.github.threeescooops.readersatlas"/>
+    <application android:label="Atlas checks"/>
+</manifest>

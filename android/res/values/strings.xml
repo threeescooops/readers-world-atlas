@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">Reader’s World Atlas</string>
+    <string name="widget_name">Reading totals</string>
+    <string name="widget_description">Books read and author countries. Tap to open the atlas.</string>
+    <string name="add_widget">Add widget</string>
+    <string name="widget_picker">Touch and hold your home screen, choose Widgets, then Reader’s World Atlas and Reading totals.</string>
+    <string name="cached_snapshot">Saved atlas</string>
+    <string name="updated">Updated %1$s</string>
+    <plurals name="books_read"><item quantity="one">book read</item><item quantity="other">books read</item></plurals>
+    <plurals name="countries"><item quantity="one">country</item><item quantity="other">countries</item></plurals>
+    <color name="parchment">#E8D7AD</color>
+    <color name="ink">#183C2E</color>
+    <color name="muted">#4A5948</color>
+</resources>
