@@ -87,11 +87,39 @@ public final class AtlasChecks extends Instrumentation {
                 if(!populated)Thread.sleep(300);
             }
             check(populated, "Bound home-screen widget renders numeric totals");
+            long deadline=android.os.SystemClock.elapsedRealtime()+60000;
+            android.content.SharedPreferences saved=ctx.getSharedPreferences("ledger",Context.MODE_PRIVATE);
+            while(saved.getLong("checked",0)==0 && android.os.SystemClock.elapsedRealtime()<deadline) {
+                try(android.os.ParcelFileDescriptor output=getUiAutomation().executeShellCommand(
+                        "cmd jobscheduler run -f "+pkg+" 4714");
+                    java.io.InputStream input=new android.os.ParcelFileDescriptor.AutoCloseInputStream(output)) {
+                    byte[] buffer=new byte[256];while(input.read(buffer)!=-1) {}
+                }
+                Thread.sleep(2500);
+            }
+            check(saved.getLong("checked",0)>0, "Android background job fetched and saved the live Google Sheet");
+            final int liveBooks=saved.getInt("books",-1), liveCountries=saved.getInt("countries",-1);
+            check(liveBooks>=liveCountries && liveCountries>0, "Live ledger returned sensible totals");
+            android.util.Log.i("AtlasChecks","Live Android widget: "+liveBooks+" books across "+liveCountries+" countries");
+            final boolean[] refreshed={false};
+            for(int i=0;i<20 && !refreshed[0];i++) {
+                runOnMainSync(() -> {
+                    TextView b=view[0].findViewById(bookId);
+                    TextView c=view[0].findViewById(ctx.getResources().getIdentifier("country_count","id",pkg));
+                    TextView time=view[0].findViewById(ctx.getResources().getIdentifier("updated","id",pkg));
+                    refreshed[0]=b!=null && java.text.NumberFormat.getIntegerInstance().format(liveBooks).contentEquals(b.getText())
+                        && java.text.NumberFormat.getIntegerInstance().format(liveCountries).contentEquals(c.getText())
+                        && time.getText().toString().startsWith("Updated ");
+                });
+                if(!refreshed[0]) Thread.sleep(200);
+            }
+            check(refreshed[0], "Widget updated displayed counts from the background job");
+
             runOnMainSync(() -> {
                 View card=view[0].findViewById(ctx.getResources().getIdentifier("widget","id",pkg));
                 check(card != null && card.performClick(), "Widget has a working map launch action");
             });
-            result.putString("stream","PASS: widget registration, counting, pin control, Android WebView, binding, rendered totals and launch action.\n");
+            result.putString("stream","PASS: widget registration, counting, pin control, Android WebView, binding, live spreadsheet refresh, rendered totals and launch action. Live count: "+liveBooks+" books across "+liveCountries+" countries.\n");
             status=Activity.RESULT_OK;
         } catch(Throwable t) {
             result.putString("stream","FAIL: "+android.util.Log.getStackTraceString(t));
