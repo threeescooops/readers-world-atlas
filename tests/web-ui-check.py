@@ -96,7 +96,8 @@ def main():
         page.click('#bookSave')
         page.wait_for_function("document.querySelector('#bookStatus').dataset.state === 'error'")
         assert page.locator('#bookTitle').input_value() == 'Retry without a duplicate'
-        assert page.locator('#bookFields').is_disabled()
+        assert page.locator('#bookTitle').is_disabled()
+        assert page.evaluate("document.querySelector('#bookFields').disabled")
         draft_key = 'reader-atlas-book-draft-v1:' + SHEET
         pending = page.evaluate('key=>JSON.parse(localStorage.getItem(key))', draft_key)['request']
         # Reopening after an ambiguous response retains both the UUID and payload.
@@ -105,7 +106,8 @@ def main():
         page.click('#addBook')
         page.wait_for_function("document.querySelector('#bookSave').textContent === 'Check saved book'")
         assert page.locator('#bookTitle').input_value() == 'Retry without a duplicate'
-        assert page.locator('#bookFields').is_disabled()
+        assert page.locator('#bookTitle').is_disabled()
+        assert page.evaluate("document.querySelector('#bookFields').disabled")
         restored = page.evaluate('key=>JSON.parse(localStorage.getItem(key))', draft_key)['request']
         assert restored['requestId'] == pending['requestId'] and restored['signature'] == pending['signature']
         page.click('#bookSave')
