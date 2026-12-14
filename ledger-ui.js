@@ -25,7 +25,7 @@
         <div class="form-field"><label for="bookCountry">Author’s country</label><input id="bookCountry" name="Country" required maxlength="120" autocomplete="off" list="knownCountries" placeholder="Choose or type a country"></div>
         <div class="form-row">
           <div class="form-field"><label for="bookGenre">Genre <span>(optional)</span></label><input id="bookGenre" name="Genre" maxlength="120" list="knownGenres" autocomplete="off"></div>
-          <div class="form-field"><label for="bookGender">Author’s gender <span>(optional)</span></label><select id="bookGender" name="Gender"><option value="">Not recorded</option>Female</option><option value="Male">Male</option><option value="Non-binary">Non-binary</option><option value="Other">Other</option></select></div>
+          <div class="form-field"><label for="bookGender">Author’s gender <span>(optional)</span></label><select id="bookGender" name="Gender"><option value="">Not recorded</option><option value="Female">Female</option><option value="Male">Male</option><option value="Non-binary">Non-binary</option><option value="Other">Other</option></select></div>
         </div>
         <datalist id="knownAuthors"></datalist><datalist id="knownCountries"></datalist><datalist id="knownGenres"></datalist>
       </fieldset>
