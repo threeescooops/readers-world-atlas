@@ -4,17 +4,35 @@ on:
   push:
     paths:
       - 'android/**'
+      - 'atlas.html'
+      - 'ledger-*.js'
+      - 'ledger-ui.css'
+      - 'sheet-config.json'
+      - 'google-apps-script/**'
+      - 'tests/**'
       - '.github/workflows/android-widget.yml'
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Check shared counting and safe sheet writes
+        run: |
+          node --test tests/ledger-core.test.js
+          node google-apps-script/test.cjs
+          node --check ledger-ui.js
+      - name: Check desktop and mobile book entry
+        env:
+          ATLAS_QA_OUTPUT: android/out/web-qa
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          python3 tests/web-ui-check.py
       - name: Build Android packages
         run: bash android/build.sh --tests
       - name: Collect release-signing tools
@@ -44,3 +62,4 @@ jobs:
         with:
           name: widget-preview
           path: android/out/reading-totals.png
+

@@ -24,12 +24,30 @@ public final class ReadingWidget extends AppWidgetProvider {
         return views;
     }
 
+    static void updateAll(Context context, Ledger stats) {
+        int[] widgetIds = ids(context);
+        if (widgetIds.length > 0) AppWidgetManager.getInstance(context).updateAppWidget(widgetIds, render(context, stats));
+    }
+
     @Override public void onUpdate(Context context, AppWidgetManager manager, int[] widgetIds) {
         manager.updateAppWidget(widgetIds, render(context, Ledger.last(context)));
         StatsJob.schedule(context);
     }
 
+    @Override public void onReceive(Context context, Intent intent) {
+        super.onReceive(context, intent);
+        if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())
+                || Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction())) {
+            updateAll(context, Ledger.last(context));
+            StatsJob.schedule(context);
+        }
+    }
+
+    @Override public void onRestored(Context context, int[] oldIds, int[] newIds) {
+        onUpdate(context, AppWidgetManager.getInstance(context), newIds);
+    }
+
     @Override public void onDisabled(Context context) {
-        context.getSystemService(android.app.job.JobScheduler.class).cancel(StatsJob.ID);
+        StatsJob.cancelAll(context);
     }
 }
