@@ -65,6 +65,11 @@ def main():
         page.route('**/*',serve)
         errors=[]
         page.on('pageerror', lambda error: errors.append(str(error)))
+        # set_content runs on about:blank, where real localStorage is unavailable.
+        # Model its persistent semantics explicitly for the interrupted-save reload.
+        page.evaluate("""() => { const saved = new Map(); Object.defineProperty(window, 'localStorage', {
+            configurable:true, value:{getItem:key=>saved.get(key)||null, setItem:(key,value)=>saved.set(key,value),
+            removeItem:key=>saved.delete(key)}}); }""")
         html = (ROOT/'atlas.html').read_text().replace('<head>','<head><base href="'+ORIGIN+'"><script>window.nativeUpdates=[];window.AtlasNative={publishLedger:s=>window.nativeUpdates.push(JSON.parse(s))};</script>',1)
         page.set_content(html,wait_until='load')
         page.wait_for_function("document.querySelector('#status').dataset.state === 'live'")
@@ -77,7 +82,8 @@ def main():
         page.fill('#bookAuthor','New author')
         page.fill('#bookCountry','Japan')
         page.fill('#bookGenre','Fiction')
-        page.select_option('#bookGender','Female')
+        print('Gender options:', page.locator('#bookGender').inner_html(), flush=True)
+        page.select_option('#bookGender', label='Female')
         page.click('#bookSave')
         page.wait_for_function("document.querySelector('#bookStatus').textContent.startsWith('Added')")
         assert page.locator('#summary').inner_text() == '3 books across 3 countries'
@@ -90,6 +96,18 @@ def main():
         page.click('#bookSave')
         page.wait_for_function("document.querySelector('#bookStatus').dataset.state === 'error'")
         assert page.locator('#bookTitle').input_value() == 'Retry without a duplicate'
+        assert page.locator('#bookFields').is_disabled()
+        draft_key = 'reader-atlas-book-draft-v1:' + SHEET
+        pending = page.evaluate('key=>JSON.parse(localStorage.getItem(key))', draft_key)['request']
+        # Reopening after an ambiguous response retains both the UUID and payload.
+        page.set_content(html,wait_until='load')
+        page.wait_for_function("document.querySelector('#status').dataset.state === 'live'")
+        page.click('#addBook')
+        page.wait_for_function("document.querySelector('#bookSave').textContent === 'Check saved book'")
+        assert page.locator('#bookTitle').input_value() == 'Retry without a duplicate'
+        assert page.locator('#bookFields').is_disabled()
+        restored = page.evaluate('key=>JSON.parse(localStorage.getItem(key))', draft_key)['request']
+        assert restored['requestId'] == pending['requestId'] and restored['signature'] == pending['signature']
         page.click('#bookSave')
         page.wait_for_function("document.querySelector('#bookStatus').dataset.state === 'success'")
         assert len(rows) == 4 and real_writes == 2
@@ -105,7 +123,7 @@ def main():
         page.click('#bookDone')
         assert not page.locator('#bookDialog').is_visible()
         assert not errors, errors
-        print('PASS: live totals; owner connection; all five fields; confirmed append; immediate widget bridge; ambiguous retry uses one request ID; mobile form fits and scrolls; close restores map.')
+        print('PASS: live totals; owner connection; all five fields; confirmed append; immediate widget bridge; ambiguous retry survives reload with the same request ID and payload; mobile form fits and scrolls; close restores map.')
         browser.close()
 
 if __name__ == '__main__':

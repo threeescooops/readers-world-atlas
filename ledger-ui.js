@@ -25,7 +25,7 @@
         <div class="form-field"><label for="bookCountry">Author’s country</label><input id="bookCountry" name="Country" required maxlength="120" autocomplete="off" list="knownCountries" placeholder="Choose or type a country"></div>
         <div class="form-row">
           <div class="form-field"><label for="bookGenre">Genre <span>(optional)</span></label><input id="bookGenre" name="Genre" maxlength="120" list="knownGenres" autocomplete="off"></div>
-          <div class="form-field"><label for="bookGender">Author’s gender <span>(optional)</span></label><select id="bookGender" name="Gender"><option value="">Not recorded</option>Female</option><option>Male</option><option>Non-binary</option><option>Other</option></select></div>
+          <div class="form-field"><label for="bookGender">Author’s gender <span>(optional)</span></label><select id="bookGender" name="Gender"><option value="">Not recorded</option>Female</option><option value="Male">Male</option><option value="Non-binary">Non-binary</option><option value="Other">Other</option></select></div>
         </div>
         <datalist id="knownAuthors"></datalist><datalist id="knownCountries"></datalist><datalist id="knownGenres"></datalist>
       </fieldset>
@@ -83,7 +83,7 @@
       const original = JSON.parse(request.signature);
       if (!original || AtlasLedger.fields.some(field => typeof original[field] !== 'string')) return null;
       const book = Object.fromEntries(AtlasLedger.fields.map(field => [field, original[field].trim().normalize('NFC')]));
-      return {requestId: request.requestId, signature: JSON.stringify(book), book, uncertain: request.uncertain !== false};
+      return {requestId: request.requestId.toLowerCase(), signature: JSON.stringify(book), book, uncertain: request.uncertain !== false};
     } catch (_) { return null; }
   }
   function pendingControls() {
@@ -170,6 +170,7 @@
     if (!$('#bookCountry').value && countries.length === 1) $('#bookCountry').value = countries[0];
     const genders = [...new Set(books.map(book => book.Gender).filter(Boolean))];
     if (!$('#bookGender').value && genders.length === 1) $('#bookGender').value = genders[0];
+    rememberDraft(readBook(), pendingRequest);
   });
   $('#bookConnect').addEventListener('click', async () => {
     if (saving) return;
