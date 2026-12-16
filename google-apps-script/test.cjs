@@ -96,7 +96,8 @@ function fixture(initial = [], options = {}) {
   const spreadsheet = {
     getId() { return options.sheetId || SHEET; },
     getSheetById(value) { assert.equal(value, 0); return options.missingTab ? null : sheet; },
-    getOwner() { return {getEmail: () => state.owner}; }
+    getOwner() { return {getEmail: () => state.owner}; },
+    getEditors() { return (options.editors || []).map(email => ({getEmail: () => email})); }
   };
   const context = vm.createContext({
     Date, Error, JSON, Object, Number, String, Array,
@@ -360,4 +361,23 @@ test('private setup uses browser cryptographic randomness and stores only a hash
   f.state.active = 'another-editor@example.test';
   assert.throws(() => f.context.saveBookMapConnectionKey(KEY), /Only the owner/);
   assert.equal(f.state.properties.get('BOOK_MAP_WRITE_KEY_HASH'), sha(replacement));
+});
+
+
+test('designated setup account must also be a current sheet editor', () => {
+  const permitted = fixture([], {active: 'threeescooops@gmail.com', editors: ['threeescooops@gmail.com']});
+  permitted.context.setupBookMap();
+  permitted.context.saveBookMapConnectionKey(KEY);
+  assert.equal(permitted.state.properties.get('BOOK_MAP_WRITE_KEY_HASH'), sha(KEY));
+  for (const options of [
+    {active: 'threeescooops@gmail.com', editors: []},
+    {active: 'another-editor@example.test', editors: ['another-editor@example.test']},
+    {active: '', editors: ['threeescooops@gmail.com']},
+    {active: 'threeescooops@gmail.com', editors: ['threeescooops@gmail.com'], noActive: true},
+    {active: 'threeescooops@gmail.com', editors: ['threeescooops@gmail.com'], sheetId: 'different'}
+  ]) {
+    const denied = fixture([], options);
+    assert.throws(() => denied.context.saveBookMapConnectionKey(KEY));
+    assert.equal(denied.state.writes, 0);
+  }
 });

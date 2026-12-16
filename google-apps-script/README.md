@@ -1,10 +1,10 @@
 # Connect Book Map to its Google Sheet
 
-This small Google Apps Script provides a fresh reading list for the website and Android widget, and saves books entered in the app to the existing sheet. The server is implemented and has offline regression tests. Deployment and an actual Google Sheet round-trip require the sheet owner's Google session.
+This small Google Apps Script provides a fresh reading list for the website and Android widget, and saves books entered in the app to the existing sheet. The server is implemented and has offline regression tests. Deployment and an actual Google Sheet round-trip require the authorized setup account’s Google session.
 
 ## One-time connection
 
-1. Open the existing [Book Map sheet](https://docs.google.com/spreadsheets/d/1vA4ALaNS7Zzmreb69lO7c04d4bb8k2chWaQFKOx5eUU/edit#gid=0) as its owner. Choose **Extensions → Apps Script**. Keep this script bound to that sheet.
+1. Open the existing [Book Map sheet](https://docs.google.com/spreadsheets/d/1vA4ALaNS7Zzmreb69lO7c04d4bb8k2chWaQFKOx5eUU/edit#gid=0) as its owner or the authorized editor `threeescooops@gmail.com`. Choose **Extensions → Apps Script**. Keep this script bound to that sheet.
 2. Put the contents of `Code.gs` in the script editor. In **Project Settings**, enable **Show “appsscript.json” manifest file**, then replace that manifest with the included `appsscript.json`.
 3. Run **`setupBookMap`** once from the editor. Google will ask you to authorize this script. Return to the sheet: its private **Book Map connection** dialog has a **Create connection code** button.
 4. Click that button and copy the generated code privately. The browser generates 32 random bytes; the script retains only a SHA-256 hash. The code allows books to be added, so keep it out of the public repository, website configuration and APK. Running setup again can replace the code and disconnect devices using the old one.
@@ -16,7 +16,7 @@ When changing this server later, use **Deploy → Manage deployments → Edit �
 
 ### Why Google asks for spreadsheet access
 
-The server opens the one hard-coded Book Map sheet and checks its ID, tab ID (`0`) and five column headers before proceeding. It cannot accept another sheet ID from an app request. Google's web-app execution does not provide `getActiveSpreadsheet()`, even for a bound script, so the deployed code must use `openById` and the `spreadsheets` scope. The additional `script.container.ui` and `userinfo.email` scopes support the private setup dialog and its owner check. These scopes belong to the owner's Apps Script deployment, not to the Android app.
+The server opens the one hard-coded Book Map sheet and checks its ID, tab ID (`0`) and five column headers before proceeding. It cannot accept another sheet ID from an app request. Google's web-app execution does not provide `getActiveSpreadsheet()`, even for a bound script, so the deployed code must use `openById` and the `spreadsheets` scope. The additional `script.container.ui` and `userinfo.email` scopes support the private setup dialog and its setup-account check. These scopes belong to the setup account’s Apps Script deployment, not to the Android app.
 
 Official references: [bound-script limitations](https://developers.google.com/apps-script/guides/bound), [openById scope](https://developers.google.com/apps-script/reference/spreadsheet/spreadsheet-app#openById(String)), and [web-app deployment](https://developers.google.com/apps-script/guides/web).
 
@@ -83,7 +83,7 @@ The journal contains the pending book and request ID, **never the connection cod
 
 Manual changes made during an interrupted save can create a conflict. In that case the server preserves both the sheet and the pending journal, reports `PENDING_CONFLICT`, and stops appending. The owner can inspect the `BOOK_MAP_PENDING_WRITE` Script Property and the indicated sheet row before deciding what to keep. Do not delete the journal merely to retry: first determine whether the book was already written. Ordinary failures before a write or lost responses are handled by retrying; manual intervention is only for an actual conflicting edit or damaged marker.
 
-Keys are never returned by an API endpoint or written to logs. Only the sheet owner can create/rotate the code in the bound-sheet dialog. Other sheet editors inherently have access to a bound script and can modify it; give edit access only to people trusted with the sheet.
+Keys are never returned by an API endpoint or written to logs. The sheet owner or `threeescooops@gmail.com` while it remains a named editor can create/rotate the code in the bound-sheet dialog. Other accounts are rejected, including other editors. Other sheet editors inherently have access to a bound script and can modify it; give edit access only to people trusted with the sheet.
 
 ## Verification
 

@@ -1,6 +1,6 @@
 /**
  * Reader's World Atlas: public live reads and authenticated, append-only writes.
- * Bind this project to the existing reading sheet and deploy as its owner.
+ * Bind this project to the existing reading sheet and deploy as the authorized setup account.
  * Never put a connection code in this file, the website, or the Android APK.
  */
 const BOOK_MAP = Object.freeze({
@@ -316,9 +316,9 @@ function onOpen() {
     .addItem('Connect app / change connection code', 'setupBookMap').addToUi();
 }
 
-/** Run from the bound sheet's script editor, or its Book Map menu, as the owner. */
+/** Run from the bound sheet's script editor, or its Book Map menu, as the owner or authorized setup editor. */
 function setupBookMap() {
-  assertSetupOwner_();
+  assertSetupAdmin_();
   openBookSheet_();
   const html = '<!doctype html><html><head><base target="_top"><meta charset="utf-8">' +
     '<style>body{font:15px system-ui,sans-serif;padding:14px;color:#193f2e}textarea{box-sizing:border-box;width:100%;height:80px;margin:12px 0;font:15px monospace}button{padding:9px 12px}p{line-height:1.5}#message{min-height:2.5em}</style></head><body>' +
@@ -330,14 +330,14 @@ function setupBookMap() {
     'var bytes=new Uint8Array(32);window.crypto.getRandomValues(bytes);var raw="";bytes.forEach(function(v){raw+=String.fromCharCode(v)});' +
     'var key=btoa(raw).split("+").join("-").split("/").join("_").replace(/=+$/,"");' +
     'google.script.run.withSuccessHandler(function(){c.value=key;c.focus();c.select();m.textContent="Code saved. Copy it now; only its hash is kept by the script.";b.disabled=false;})' +
-    '.withFailureHandler(function(){m.textContent="The code was not confirmed. Check that you are the sheet owner and try again.";b.disabled=false;}).saveBookMapConnectionKey(key);};' +
+    '.withFailureHandler(function(){m.textContent="The code was not confirmed. Check that you are using the authorized setup account and try again.";b.disabled=false;}).saveBookMapConnectionKey(key);};' +
     '</script></body></html>';
   SpreadsheetApp.getUi().showModalDialog(HtmlService.createHtmlOutput(html).setWidth(520).setHeight(370), 'Book Map connection');
 }
 
-/** Callable only by the owner's private sheet dialog; never routed from doPost. */
+/** Callable only by the authorized setup account's private sheet dialog; never routed from doPost. */
 function saveBookMapConnectionKey(key) {
-  assertSetupOwner_();
+  assertSetupAdmin_();
   if (typeof key !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(key)) {
     fail_('INVALID_KEY', 'Generate a new code using the connection dialog.', false);
   }
@@ -347,15 +347,20 @@ function saveBookMapConnectionKey(key) {
   });
 }
 
-function assertSetupOwner_() {
+function assertSetupAdmin_() {
   const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
   if (!spreadsheet || spreadsheet.getId() !== BOOK_MAP.sheetId) {
     fail_('WRONG_SHEET', 'Run setup from the Book Map sheet’s bound script.', false);
   }
   const owner = spreadsheet.getOwner();
-  const user = Session.getActiveUser().getEmail();
-  if (!owner || !user || owner.getEmail().toLowerCase() !== user.toLowerCase()) {
-    fail_('OWNER_ONLY', 'Only the owner of the Book Map sheet can change its connection code.', false);
+  const user = Session.getActiveUser().getEmail().toLowerCase();
+  const isOwner = !!owner && owner.getEmail().toLowerCase() === user;
+  const isSetupEditor = user === 'threeescooops@gmail.com' &&
+    spreadsheet.getEditors().some(function (editor) {
+      return editor.getEmail().toLowerCase() === user;
+    });
+  if (!user || (!isOwner && !isSetupEditor)) {
+    fail_('OWNER_ONLY', 'Only the owner or the authorized Book Map setup editor can change its connection code.', false);
   }
 }
 
