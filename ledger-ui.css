@@ -27,4 +27,12 @@
 .book-dialog .remember-label input{width:18px;height:18px;margin:0;accent-color:#214d38}
 .book-dialog .connection-note{font-size:.85rem}
 .book-dialog [hidden]{display:none!important}
+.book-dialog,.book-dialog *{box-sizing:border-box}
+.book-dialog #pinSection{border:1px solid #b6a278;border-radius:6px;padding:14px;margin-bottom:22px}
+.book-dialog #bookPin{max-width:210px;letter-spacing:.25em}
+.book-dialog #queueList{padding-left:20px;font:400 1rem/1.5 ui-sans-serif,system-ui,sans-serif}
+.book-dialog #queueList li{padding:8px 0;border-bottom:1px solid #d3c4a4;overflow-wrap:anywhere}
+.book-dialog #queueList span{font-size:.88rem;color:#50604d}
+.book-dialog a{color:#214d38}
 @media(max-width:520px){.ledger-actions{justify-content:center;margin-bottom:10px}.ledger-actions .ledger-button{flex:1}.book-dialog{padding:20px 17px}.book-dialog .form-row{grid-template-columns:1fr;gap:14px}.book-dialog h2{font-size:1.65rem}}
+

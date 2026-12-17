@@ -1,5 +1,5 @@
 // Keep one local atlas, including its built-in book list, for offline launches.
-const CACHE = 'readers-world-atlas-pages-v2';
+const CACHE = 'readers-world-atlas-pages-v3';
 const root = self.registration.scope;
 const atlasURL = new URL('atlas.html', root).href;
 const indexURL = new URL('index.html', root).href;
@@ -40,4 +40,5 @@ self.addEventListener('fetch', event => {
     return response;
   })());
 });
+
 
