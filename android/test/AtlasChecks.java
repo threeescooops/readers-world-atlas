@@ -26,7 +26,9 @@ public final class AtlasChecks extends Instrumentation {
     private String js(WebView map, String code) throws Exception {
         ArrayBlockingQueue<String> output = new ArrayBlockingQueue<>(1);
         runOnMainSync(() -> map.evaluateJavascript(code, output::offer));
-        String value = output.poll(5, TimeUnit.SECONDS);
+        // Cold CI emulators can take longer to service WebView callbacks.
+        // Keep the same behavioural assertions with a bounded startup allowance.
+        String value = output.poll(30, TimeUnit.SECONDS);
         check(value != null, "WebView JavaScript completed");
         return value;
     }
